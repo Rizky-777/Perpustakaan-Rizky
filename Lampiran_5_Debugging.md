@@ -1,0 +1,12 @@
+# Lampiran 5 — Form Laporan Debugging
+
+Berdasarkan pemeriksaan pada kode `lampiran-debug-fixed.php`, berikut adalah 5 jenis kesalahan utama (mencakup Syntax, Logic, Security, dan Runtime) beserta perbaikannya:
+
+| No | Nama File | Baris | Jenis | Deskripsi Kesalahan | Penyebab | Perbaikan |
+|---|---|---|---|---|---|---|
+| 1 | `lampiran-debug-fixed.php` | 17, 19 | **Runtime / Security (XSS)** | Error *Undefined array key* jika `$_GET['tgl_kembali']` kosong, dan rentan terhadap XSS jika langsung dicetak ke HTML. | Input GET tidak divalidasi dan tidak di-*escape* saat di-*echo*. | Menggunakan operator *Null Coalescing* (`??`) untuk memberi nilai default, dan menggunakan `htmlspecialchars()` saat dicetak. |
+| 2 | `lampiran-debug-fixed.php` | 23-26 | **Security (SQL Injection)** | Query database rentan dimanipulasi dengan SQL Injection. | Variabel `$kodeBuku` disisipkan langsung ke dalam string query: `SELECT * FROM buku WHERE kode_buku = '$kodeBuku'`. | Mengganti metode *raw query* menggunakan **PDO Prepared Statements** (`prepare` dan `execute` dengan binding parameter). |
+| 3 | `lampiran-debug-fixed.php` | 39-51 | **Logic Error** | Perhitungan hari terlambat dan total denda (Rp1.000/hari) tidak akurat dan mengabaikan kasus pengembalian lebih awal. | Selisih tanggal hanya dikurangi secara matematis string/integer dasar tanpa memperhitungkan kalender yang benar. | Menggunakan object `DateTime()` dan method `diff()` untuk menghitung selisih hari. Jika hari kembali <= jatuh tempo, nilai denda langsung dikembalikan `0`. |
+| 4 | `lampiran-debug-fixed.php` | 55-63 | **Logic Error (Array)** | Tidak ada pengurutan array peminjaman berdasarkan tanggal jatuh tempo *ascending* sesuai yang diminta struktur UJK. | Kode awal hanya melempar data ke array secara acak tanpa adanya fungsi *sorting* bawaan. | Menggunakan fungsi `usort()` di PHP untuk mengurutkan array multidimensi dengan `strcmp` pada key `jatuh_tempo`. |
+| 5 | `lampiran-debug-fixed.php` | 66-73 | **Logic Error / Validasi** | Buku dengan stok kosong (0) tetap bisa dipinjam sehingga stok menjadi negatif (-1). | Tidak ada pengecekan kondisi `if (stok >= jumlah_pinjam)` sebelum mengizinkan transaksi simpan database. | Menambahkan validasi `if ($buku['stok'] >= $jumlahPinjam)`. Jika terpenuhi stok dikurangi, jika tidak, munculkan pesan "Gagal meminjam, stok buku habis". |
+|6| misaln

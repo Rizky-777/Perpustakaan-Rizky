@@ -1,0 +1,33 @@
+# .gitignore untuk Perpustakaan Cakrawala
+
+# Konfigurasi lokal yang tidak boleh di-commit
+.env
+.env.local
+
+# Folder vendor composer (jika ada penggunaan library via composer)
+vendor/
+
+# Node modules (jika ada penggunaan npm/yarn)
+node_modules/
+
+# File log sistem
+*.log
+logs/
+
+# File sementara OS
+.DS_Store
+Thumbs.db
+
+# File IDE / Editor
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# File temporer atau backup
+*~
+*.bak
+*.tmp
